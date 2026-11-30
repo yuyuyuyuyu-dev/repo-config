@@ -21,7 +21,6 @@ I had been defining the same workflows again and again in each repository, and c
 | [Oxc](#oxc)                                             | Vite projects                      | Runs [Oxlint](https://oxc.rs/docs/guide/usage/linter) and [Oxfmt](https://oxc.rs/docs/guide/usage/formatter). |
 | [Kotlin lint](#kotlin-lint)                             | Kotlin projects                    | Runs Detekt and ktlint, and checks the formatting of the version catalog.                                     |
 | [Deploy to GitHub Pages](#deploy-to-github-pages)       | Compose for Web projects           | Builds the app and deploys it to GitHub Pages.                                                                |
-| [Update yarn.lock](#update-yarnlock)                    | Compose for Web projects           | Regenerates the JS and Wasm yarn.lock files, opens a pull request and enables auto-merge on it.               |
 | [Set up the JDK and Gradle](#set-up-the-jdk-and-gradle) | Kotlin projects                    | Sets up Gradle on Zulu 25 for a Kotlin project, or on Zulu 21 for a Compose Multiplatform project.            |
 | [Renovate presets](#renovate-presets)                   | Repositories that use Renovate     | Groups and auto-merges minor and patch updates.                                                               |
 
@@ -149,64 +148,6 @@ jobs:
 
 The repository has to set the source of GitHub Pages to GitHub Actions in its settings.
 
-#### Update yarn.lock
-
-Deletes the yarn.lock files that the inputs ask for and regenerates them: `kotlin-js-store/yarn.lock` with `kotlinUpgradeYarnLock`, and `kotlin-js-store/wasm/yarn.lock` with `kotlinWasmUpgradeYarnLock`, in each directory that `working-directories` names. Regenerating from scratch picks up npm releases within the version ranges, which upgrading the stored lockfiles does not. When anything changed in any of the directories, it opens one pull request as a GitHub App, or updates the one already open, and enables auto-merge with squash on a pull request it opens. When nothing changed, it deletes the branch of the open pull request, and GitHub closes the pull request because its branch is gone.
-
-Gradle runs in a job that has no write access. Only the job after it, which runs no build, gets the token of the app.
-
-Neither Dependabot nor Renovate can update these lockfiles, because the Kotlin Gradle Plugin generates them and there is no package.json for them to read.
-
-```yaml
-name: Update yarn.lock
-
-on:
-  schedule:
-    - cron: "31 7 * * *"
-  workflow_dispatch:
-
-permissions: {}
-
-jobs:
-  update-yarn-lock:
-    name: Update yarn.lock
-    permissions:
-      contents: read
-    uses: yuyuyuyuyu-dev/repo-config/.github/workflows/update-yarn-lock.yml@main
-    with:
-      app-client-id: ${{ vars.PR_BOT_CLIENT_ID }}
-      update-js-yarn-lock: true
-      update-wasm-yarn-lock: true
-    secrets:
-      app-private-key: ${{ secrets.PR_BOT_PRIVATE_KEY }}
-```
-
-The file runs the workflow every day at 7:31 UTC.
-
-A repository that has more than one Gradle project, such as a library at the root with a sample project in `example`, names each directory on its own line:
-
-```yaml
-with:
-  working-directories: |
-    .
-    example
-```
-
-| Input                   | Default | Description                                                  |
-| ----------------------- | ------- | ------------------------------------------------------------ |
-| `app-client-id`         |         | The client ID of the GitHub App that opens the pull request. |
-| `update-js-yarn-lock`   | `false` | `true` to regenerate `kotlin-js-store/yarn.lock`.            |
-| `update-wasm-yarn-lock` | `false` | `true` to regenerate `kotlin-js-store/wasm/yarn.lock`.       |
-| `working-directories`   | `.`     | The directories that have `gradlew`, one per line.           |
-
-At least one of `update-js-yarn-lock` and `update-wasm-yarn-lock` has to be `true`. They apply to every directory in `working-directories`.
-
-| Secret            | Description                                                    |
-| ----------------- | -------------------------------------------------------------- |
-| `app-private-key` | The private key of the GitHub App that opens the pull request. |
-
-The calling job has to grant `contents: read`, which the job that regenerates `yarn.lock` uses; with less, GitHub refuses to start the workflow. The app needs read and write access to the contents and the pull requests of the repository. A pull request opened by an app, unlike one opened by `GITHUB_TOKEN`, triggers the other workflows, so the required checks run on it. The repository has to allow auto-merge in its settings.
-
 ### Actions
 
 #### Set up the JDK and Gradle
@@ -237,7 +178,7 @@ It also caches the dependencies that Gradle downloads, so a job that uses it nee
 | Preset                                                    | What it does                                                                                                                                                                                                                                                                                                                                                                                                          |
 | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `github>yuyuyuyuyu-dev/repo-config`                       | Extends `config:recommended`, groups minor and patch updates of every kind of dependency into one pull request, and auto-merges it once the checks pass. Only one pull request is open at a time, because a pull request must be up to date with main before it merges. Commits start with `build(deps):` and pull requests are labeled `dependencies`, as Dependabot does. No Dependency Dashboard issue is created. |
-| `github>yuyuyuyuyu-dev/repo-config:compose-multiplatform` | Leaves Compose Multiplatform to [update-compose-multiplatform](https://github.com/yuyuyuyuyu-dev/update-compose-multiplatform): the Gradle plugin, the libraries that [the CHANGELOG](https://github.com/JetBrains/compose-multiplatform/blob/master/CHANGELOG.md) lists as the ones to match it, and `org.jetbrains.compose.components:components-*`, which shares its version.                                      |
+| `github>yuyuyuyuyu-dev/repo-config:compose-multiplatform` | Leaves every `gradle/libs.versions.toml` in the repository to [update-compose-multiplatform](https://github.com/yuyuyuyuyu-dev/update-compose-multiplatform).                                                                                                                                                                                                                                                         |
 
 Extend them from `renovate.json` of your repository:
 
