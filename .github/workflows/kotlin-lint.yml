@@ -41,7 +41,9 @@ jobs:
           repository: ${{ job.workflow_repository }}
           ref: ${{ job.workflow_sha }}
           path: .repo-config
-          sparse-checkout: .github/actions
+          sparse-checkout: |
+            .github/actions
+            .github/gradle
           persist-credentials: false
 
       - name: Set up the JDK and Gradle
@@ -52,7 +54,9 @@ jobs:
           version: ${{ inputs.jdk-version }}
 
       - name: Run Detekt
-        run: ./gradlew detekt
+        env:
+          INIT_SCRIPT: ${{ github.workspace }}/.repo-config/.github/gradle/detekt-with-type-resolution.init.gradle.kts
+        run: ./gradlew --continue --init-script "$INIT_SCRIPT" detekt detektWithTypeResolution
 
   ktlint:
     name: ktlint

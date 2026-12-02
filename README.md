@@ -22,6 +22,7 @@ I had been defining the same workflows again and again in each repository, and c
 | [Kotlin lint](#kotlin-lint)                             | Kotlin projects                    | Runs Detekt and ktlint, and checks the formatting of the version catalog.                                     |
 | [Deploy to GitHub Pages](#deploy-to-github-pages)       | Compose for Web projects           | Builds the app and deploys it to GitHub Pages.                                                                |
 | [Set up the JDK and Gradle](#set-up-the-jdk-and-gradle) | Kotlin projects                    | Sets up Gradle on Zulu 25 for a Kotlin project, or on Zulu 21 for a Compose Multiplatform project.            |
+| [Detekt config](#detekt-config)                         | Kotlin projects                    | Holds the Detekt rules that every Kotlin project follows.                                                     |
 | [Renovate presets](#renovate-presets)                   | Repositories that use Renovate     | Groups and auto-merges minor and patch updates.                                                               |
 
 ## How to use
@@ -86,6 +87,8 @@ jobs:
 #### Kotlin lint
 
 Runs three Gradle tasks as parallel jobs: `detekt` of the [Detekt Gradle plugin](https://detekt.dev/docs/gettingstarted/gradle), `ktlintCheck` of [ktlint-gradle](https://github.com/JLLeitschuh/ktlint-gradle), and `versionCatalogFormat` of [version-catalog-update](https://github.com/littlerobots/version-catalog-update-plugin), which fails when the version catalog is not formatted. The project has to apply these three plugins.
+
+Next to `detekt`, the Detekt job runs every task with type resolution that the project has, such as `detektMain` and `detektTest`, or `detektMainJvm` and `detektMainAndroid` in a Kotlin Multiplatform project. Rules that need type resolution run only in these tasks, which Detekt makes only for JVM and Android targets. A project with only JS or Wasm targets is checked by `detekt` alone, without these rules.
 
 Gradle runs on the JDK that [Set up the JDK and Gradle](#set-up-the-jdk-and-gradle) chooses from the inputs. A Kotlin project passes nothing and gets Zulu 25:
 
@@ -173,12 +176,43 @@ Passing only one of `distribution` and `version` fails.
 
 It also caches the dependencies that Gradle downloads, so a job that uses it needs no cache of its own.
 
+### Detekt config
+
+[`detekt.yml`](detekt.yml) holds the rules that every Kotlin project follows, for Detekt 2.0:
+
+- Every argument but a trailing lambda is passed by name, wherever the function allows it.
+- A file under a `spec` directory imports nothing from a `nonspec` package.
+- A function annotated with `@Composable` may be named in PascalCase.
+- Once a chained call is wrapped, every call after it is wrapped too.
+- Detekt does not check the line length, which is left to ktlint.
+
+Read it with the commit pinned in the URL, before the configuration of the project itself, which can add to it and override it:
+
+```kotlin
+detekt {
+    buildUponDefaultConfig = true
+    config.from(
+        resources.text.fromUri("https://raw.githubusercontent.com/yuyuyuyuyu-dev/repo-config/<commit>/detekt.yml").asFile(),
+        rootProject.files("config/detekt/detekt.yml"),
+    )
+}
+```
+
+The [Renovate presets](#renovate-presets) move the commit to the latest one of main.
+
+The wrapping of chained calls conflicts with `chain-method-continuation` of ktlint, so turn it off in `.editorconfig`:
+
+```ini
+[*.{kt,kts}]
+ktlint_standard_chain-method-continuation = disabled
+```
+
 ### Renovate presets
 
-| Preset                                                    | What it does                                                                                                                                                                                                                                                                                                                                                                                                          |
-| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `github>yuyuyuyuyu-dev/repo-config`                       | Extends `config:recommended`, groups minor and patch updates of every kind of dependency into one pull request, and auto-merges it once the checks pass. Only one pull request is open at a time, because a pull request must be up to date with main before it merges. Commits start with `build(deps):` and pull requests are labeled `dependencies`, as Dependabot does. No Dependency Dashboard issue is created. |
-| `github>yuyuyuyuyu-dev/repo-config:compose-multiplatform` | Leaves every `gradle/libs.versions.toml` in the repository to [update-compose-multiplatform](https://github.com/yuyuyuyuyu-dev/update-compose-multiplatform).                                                                                                                                                                                                                                                         |
+| Preset                                                    | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `github>yuyuyuyuyu-dev/repo-config`                       | Extends `config:recommended`, groups minor and patch updates of every kind of dependency into one pull request, and auto-merges it once the checks pass. Only one pull request is open at a time, because a pull request must be up to date with main before it merges. Commits start with `build(deps):` and pull requests are labeled `dependencies`, as Dependabot does. No Dependency Dashboard issue is created. It also moves the commit of [Detekt config](#detekt-config) in `build.gradle.kts` to the latest one of main, and auto-merges it once the checks pass. |
+| `github>yuyuyuyuyu-dev/repo-config:compose-multiplatform` | Leaves every `gradle/libs.versions.toml` in the repository to [update-compose-multiplatform](https://github.com/yuyuyuyuyu-dev/update-compose-multiplatform).                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 Extend them from `renovate.json` of your repository:
 
