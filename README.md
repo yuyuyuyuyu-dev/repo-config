@@ -176,12 +176,7 @@ It also caches the dependencies that Gradle downloads, so a job that uses it nee
 
 ### detekt config
 
-[`detekt.yml`](detekt.yml) holds the rules that every Kotlin project follows, for detekt 2.0:
-
-- A file under a `spec` directory imports nothing from a `nonspec` package.
-- A function annotated with `@Composable` may be named in PascalCase.
-- Once a chained call is wrapped, every call after it is wrapped too.
-- detekt does not check the line length, which is left to ktlint.
+[`detekt.yml`](detekt.yml) holds the rules that every Kotlin project follows, for detekt 2.0.
 
 Read it from main, before the configuration of the project itself, which can add to it and override it:
 
