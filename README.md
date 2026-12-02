@@ -183,19 +183,17 @@ It also caches the dependencies that Gradle downloads, so a job that uses it nee
 - Once a chained call is wrapped, every call after it is wrapped too.
 - detekt does not check the line length, which is left to ktlint.
 
-Read it with the commit pinned in the URL, before the configuration of the project itself, which can add to it and override it:
+Read it from main, before the configuration of the project itself, which can add to it and override it:
 
 ```kotlin
 detekt {
     buildUponDefaultConfig = true
     config.from(
-        resources.text.fromUri("https://raw.githubusercontent.com/yuyuyuyuyu-dev/repo-config/<commit>/detekt.yml").asFile(),
+        resources.text.fromUri("https://raw.githubusercontent.com/yuyuyuyuyu-dev/repo-config/main/detekt.yml").asFile(),
         rootProject.files("config/detekt/detekt.yml"),
     )
 }
 ```
-
-The [Renovate presets](#renovate-presets) move the commit to the latest one of main.
 
 The wrapping of chained calls conflicts with `chain-method-continuation` of ktlint, so turn it off in `.editorconfig`:
 
@@ -206,10 +204,10 @@ ktlint_standard_chain-method-continuation = disabled
 
 ### Renovate presets
 
-| Preset                                                    | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `github>yuyuyuyuyu-dev/repo-config`                       | Extends `config:recommended`, groups minor and patch updates of every kind of dependency into one pull request, and auto-merges it once the checks pass. Only one pull request is open at a time, because a pull request must be up to date with main before it merges. Commits start with `build(deps):` and pull requests are labeled `dependencies`, as Dependabot does. No Dependency Dashboard issue is created. It also moves the commit of [detekt config](#detekt-config) in `build.gradle.kts` to the latest one of main, and auto-merges it once the checks pass. |
-| `github>yuyuyuyuyu-dev/repo-config:compose-multiplatform` | Leaves every `gradle/libs.versions.toml` in the repository to [update-compose-multiplatform](https://github.com/yuyuyuyuyu-dev/update-compose-multiplatform).                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Preset                                                    | What it does                                                                                                                                                                                                                                                                                                                                                                                                          |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `github>yuyuyuyuyu-dev/repo-config`                       | Extends `config:recommended`, groups minor and patch updates of every kind of dependency into one pull request, and auto-merges it once the checks pass. Only one pull request is open at a time, because a pull request must be up to date with main before it merges. Commits start with `build(deps):` and pull requests are labeled `dependencies`, as Dependabot does. No Dependency Dashboard issue is created. |
+| `github>yuyuyuyuyu-dev/repo-config:compose-multiplatform` | Leaves every `gradle/libs.versions.toml` in the repository to [update-compose-multiplatform](https://github.com/yuyuyuyuyu-dev/update-compose-multiplatform).                                                                                                                                                                                                                                                         |
 
 Extend them from `renovate.json` of your repository:
 

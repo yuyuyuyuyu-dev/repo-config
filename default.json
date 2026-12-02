@@ -16,30 +16,12 @@
 			"automerge": true
 		},
 		{
-			"matchDepNames": ["yuyuyuyuyu-dev/repo-config"],
-			"matchUpdateTypes": ["digest"],
-			"automerge": true
-		},
-		{
 			"matchDatasources": ["github-releases"],
 			"matchPackageNames": ["actions/node-versions"],
 			"sourceUrl": "https://github.com/nodejs/node",
 			"prBodyNotes": [
 				"{{#if isMajor}}### Node.js major versions\n\nWhat each major version changed is in the release notes of its first release:\n\n{{#each releases}}{{#if (containsString version \".0.0\")}}- [Node.js {{version}}](https://github.com/nodejs/node/releases/tag/v{{version}})\n{{/if}}{{/each}}{{/if}}"
 			]
-		}
-	],
-	"customManagers": [
-		{
-			"customType": "regex",
-			"managerFilePatterns": ["/(^|/)build\\.gradle\\.kts$/"],
-			"matchStrings": [
-				"https://raw\\.githubusercontent\\.com/yuyuyuyuyu-dev/repo-config/(?<currentDigest>[0-9a-f]{40})/detekt\\.yml"
-			],
-			"depNameTemplate": "yuyuyuyuyu-dev/repo-config",
-			"packageNameTemplate": "https://github.com/yuyuyuyuyu-dev/repo-config",
-			"currentValueTemplate": "main",
-			"datasourceTemplate": "git-refs"
 		}
 	]
 }
