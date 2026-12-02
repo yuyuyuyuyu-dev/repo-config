@@ -22,7 +22,7 @@ permissions: {}
 
 jobs:
   detekt:
-    name: Detekt
+    name: detekt
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -53,7 +53,7 @@ jobs:
           distribution: ${{ inputs.jdk-distribution }}
           version: ${{ inputs.jdk-version }}
 
-      - name: Run Detekt
+      - name: Run detekt
         env:
           INIT_SCRIPT: ${{ github.workspace }}/.repo-config/.github/gradle/detekt-with-type-resolution.init.gradle.kts
         run: ./gradlew --continue --init-script "$INIT_SCRIPT" detekt detektWithTypeResolution
