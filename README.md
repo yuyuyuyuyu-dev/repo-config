@@ -88,8 +88,6 @@ jobs:
 
 Runs three Gradle tasks as parallel jobs: `detekt` of the [detekt Gradle plugin](https://detekt.dev/docs/gettingstarted/gradle), `ktlintCheck` of [ktlint-gradle](https://github.com/JLLeitschuh/ktlint-gradle), and `versionCatalogFormat` of [version-catalog-update](https://github.com/littlerobots/version-catalog-update-plugin), which fails when the version catalog is not formatted. The project has to apply these three plugins.
 
-Next to `detekt`, the detekt job runs every task with type resolution that the project has, such as `detektMain` and `detektTest`, or `detektMainJvm` and `detektMainAndroid` in a Kotlin Multiplatform project. Rules that need type resolution run only in these tasks, which detekt makes only for JVM and Android targets. A project with only JS or Wasm targets is checked by `detekt` alone, without these rules.
-
 Gradle runs on the JDK that [Set up the JDK and Gradle](#set-up-the-jdk-and-gradle) chooses from the inputs. A Kotlin project passes nothing and gets Zulu 25:
 
 ```yaml
@@ -180,7 +178,6 @@ It also caches the dependencies that Gradle downloads, so a job that uses it nee
 
 [`detekt.yml`](detekt.yml) holds the rules that every Kotlin project follows, for detekt 2.0:
 
-- Every argument but a trailing lambda is passed by name, wherever the function allows it.
 - A file under a `spec` directory imports nothing from a `nonspec` package.
 - A function annotated with `@Composable` may be named in PascalCase.
 - Once a chained call is wrapped, every call after it is wrapped too.

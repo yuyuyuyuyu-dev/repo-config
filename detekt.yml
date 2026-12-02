@@ -1,7 +1,3 @@
-complexity:
-  NamedArguments:
-    active: true
-    allowedArguments: 0
 naming:
   FunctionNaming:
     ignoreAnnotated:
