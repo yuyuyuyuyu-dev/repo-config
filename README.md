@@ -19,9 +19,10 @@ I had been defining the same workflows again and again in each repository, and c
 | ------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | [Biome](#biome)                                         | Every repository but Vite projects | Runs [Biome](https://biomejs.dev/).                                                                           |
 | [Oxc](#oxc)                                             | Vite projects                      | Runs [Oxlint](https://oxc.rs/docs/guide/usage/linter) and [Oxfmt](https://oxc.rs/docs/guide/usage/formatter). |
-| [Kotlin lint](#kotlin-lint)                             | Kotlin projects                    | Runs Detekt and ktlint, and checks the formatting of the version catalog.                                     |
+| [Kotlin lint](#kotlin-lint)                             | Kotlin projects                    | Runs detekt and ktlint, and checks the formatting of the version catalog.                                     |
 | [Deploy to GitHub Pages](#deploy-to-github-pages)       | Compose for Web projects           | Builds the app and deploys it to GitHub Pages.                                                                |
 | [Set up the JDK and Gradle](#set-up-the-jdk-and-gradle) | Kotlin projects                    | Sets up Gradle on Zulu 25 for a Kotlin project, or on Zulu 21 for a Compose Multiplatform project.            |
+| [detekt config](#detekt-config)                         | Kotlin projects                    | Holds the detekt rules that every Kotlin project follows.                                                     |
 | [Renovate presets](#renovate-presets)                   | Repositories that use Renovate     | Groups and auto-merges minor and patch updates.                                                               |
 
 ## How to use
@@ -85,7 +86,7 @@ jobs:
 
 #### Kotlin lint
 
-Runs three Gradle tasks as parallel jobs: `detekt` of the [Detekt Gradle plugin](https://detekt.dev/docs/gettingstarted/gradle), `ktlintCheck` of [ktlint-gradle](https://github.com/JLLeitschuh/ktlint-gradle), and `versionCatalogFormat` of [version-catalog-update](https://github.com/littlerobots/version-catalog-update-plugin), which fails when the version catalog is not formatted. The project has to apply these three plugins.
+Runs three Gradle tasks as parallel jobs: `detekt` of the [detekt Gradle plugin](https://detekt.dev/docs/gettingstarted/gradle), `ktlintCheck` of [ktlint-gradle](https://github.com/JLLeitschuh/ktlint-gradle), and `versionCatalogFormat` of [version-catalog-update](https://github.com/littlerobots/version-catalog-update-plugin), which fails when the version catalog is not formatted. The project has to apply these three plugins.
 
 Gradle runs on the JDK that [Set up the JDK and Gradle](#set-up-the-jdk-and-gradle) chooses from the inputs. A Kotlin project passes nothing and gets Zulu 25:
 
@@ -172,6 +173,29 @@ steps:
 Passing only one of `distribution` and `version` fails.
 
 It also caches the dependencies that Gradle downloads, so a job that uses it needs no cache of its own.
+
+### detekt config
+
+[`detekt.yml`](detekt.yml) holds the rules that every Kotlin project follows, for detekt 2.0.
+
+Read it from main, before the configuration of the project itself, which can add to it and override it:
+
+```kotlin
+detekt {
+    buildUponDefaultConfig = true
+    config.from(
+        resources.text.fromUri("https://raw.githubusercontent.com/yuyuyuyuyu-dev/repo-config/main/detekt.yml").asFile(),
+        rootProject.files("config/detekt/detekt.yml"),
+    )
+}
+```
+
+The wrapping of chained calls conflicts with `chain-method-continuation` of ktlint, so turn it off in `.editorconfig`:
+
+```ini
+[*.{kt,kts}]
+ktlint_standard_chain-method-continuation = disabled
+```
 
 ### Renovate presets
 

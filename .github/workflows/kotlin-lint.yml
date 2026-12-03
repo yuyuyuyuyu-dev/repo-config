@@ -22,7 +22,7 @@ permissions: {}
 
 jobs:
   detekt:
-    name: Detekt
+    name: detekt
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -51,7 +51,7 @@ jobs:
           distribution: ${{ inputs.jdk-distribution }}
           version: ${{ inputs.jdk-version }}
 
-      - name: Run Detekt
+      - name: Run detekt
         run: ./gradlew detekt
 
   ktlint:

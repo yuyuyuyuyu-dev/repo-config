@@ -1,0 +1,18 @@
+naming:
+  FunctionNaming:
+    ignoreAnnotated:
+      - Composable
+style:
+  CascadingCallWrapping:
+    active: true
+  ForbiddenImport:
+    active: true
+    includes:
+      - "**/spec/**"
+    forbiddenImports:
+      - value: "nonspec.*"
+        reason: "A specification must not depend on code outside the specifications."
+      - value: "*.nonspec.*"
+        reason: "A specification must not depend on code outside the specifications."
+  MaxLineLength:
+    active: false
