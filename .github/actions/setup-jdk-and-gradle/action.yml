@@ -1,5 +1,5 @@
 name: Set up the JDK and Gradle
-description: Sets up Gradle on the JDK for a Kotlin project, or on the JDK of the template for a Compose Multiplatform project, and caches the dependencies Gradle downloads.
+description: Sets up Gradle on the JDK for a Kotlin project, or on the JDK of the template for a Compose Multiplatform project, and caches Gradle itself and the dependencies it downloads.
 
 inputs:
   compose-multiplatform:
@@ -55,6 +55,12 @@ runs:
         java-version: ${{ steps.jdk.outputs.version }}
       env:
         GITHUB_TOKEN: ${{ github.token }}
+
+    - name: Cache Gradle itself
+      uses: actions/cache@v6
+      with:
+        path: ~/.gradle/wrapper/dists
+        key: gradle-distribution-${{ runner.os }}-${{ hashFiles('**/gradle-wrapper.properties') }}
 
     - name: Cache the downloaded dependencies
       uses: actions/cache@v6
