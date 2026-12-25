@@ -17,6 +17,11 @@
 			"minimumReleaseAge": "1 day"
 		},
 		{
+			"matchPackageNames": ["yuyuyuyuyu-dev/update-compose-multiplatform"],
+			"ignoreUnstable": false,
+			"respectLatest": false
+		},
+		{
 			"matchDatasources": ["github-releases"],
 			"matchPackageNames": ["actions/node-versions"],
 			"sourceUrl": "https://github.com/nodejs/node",
