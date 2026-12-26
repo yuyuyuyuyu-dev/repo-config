@@ -18,8 +18,7 @@
 		},
 		{
 			"matchPackageNames": ["yuyuyuyuyu-dev/update-compose-multiplatform"],
-			"ignoreUnstable": false,
-			"respectLatest": false
+			"ignoreUnstable": false
 		},
 		{
 			"matchDatasources": ["github-releases"],
